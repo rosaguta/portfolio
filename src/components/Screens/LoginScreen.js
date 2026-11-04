@@ -1,66 +1,76 @@
 "use client"
 import { useState, useEffect } from 'react';
-import useIsMobile from '@/functions/useIsMobile'
-import useWindowDimensions from '@/functions/useWindowDimensions.js'
 import { ArrowRight } from 'lucide-react';
 import Rose_Headpat from "../../../public/Rose_Headpat.png"
 import Image from 'next/image';
 import { Input } from '../ui/input';
-import { motion, useAnimation } from 'framer-motion'
-import { User } from 'lucide-react';
-// used for the intro sequence
+import { motion, useAnimation, animate } from 'framer-motion'
+
+
 const currentDateTime = new Date()
 const displayTime = new String(currentDateTime.getHours().toString().padStart(2, '0') + ":" + currentDateTime.getMinutes().toString().padStart(2, '0'))
 const passwordCharArray = "BlahajOnSale".split("");
 
 export default function LoginScreenAnim({onComplete}) {
   const [displayPassword, setDisplayPassword] = useState('');
-  const [displayPasswordIndex, setDisplayPasswordIndex] = useState(0);
   const arrowControls = useAnimation()
   const UIChangeControls = useAnimation()
   const backgroundblurControls = useAnimation()
-  useEffect(() => {
-    if (displayPasswordIndex >= passwordCharArray.length) return;
-
-    setTimeout(() => {
-      setDisplayPassword(prev => prev + passwordCharArray[displayPasswordIndex]);
-      setDisplayPasswordIndex(prev => prev + 1);
-    }, Math.random() * 200 + 50);
-
-  }, [displayPasswordIndex]);
 
   useEffect(() => {
-    if (displayPasswordIndex >= passwordCharArray.length) {
-      const arrowTimeout = setTimeout(() => {
-        arrowControls.start({
-          color: ["#ffffff", "#c98fa4", "#ffffff"],
-          opacity: [1, 0.5, 1],
-          scale: [1, 0.7, 1],
-          transition: {duration: 0.3, easeing: "easeInOutQuad" }
-        });
-      }, 500)
-     
-      const UIchangeTimeout = setTimeout(() => {
-        UIChangeControls.start({
-          opacity: [1, 0],
-          transition: { duration: 0.5, easings: "easeOut" }
-        })
-      }, 1000);
-      const backgroundblurTimeout = setTimeout(()=>{
-        backgroundblurControls.start({
-          filter: "blur(0px)",
-          transistion: {duration: 0.5}
-        }).finally(onComplete())
-      }, 1350)
+    let cancelled = false;
+    const charCount = passwordCharArray.length;
+    const gaps = passwordCharArray.map(() => Math.random() * 0.2 + 0.05);
+    const typingDuration = gaps.reduce((sum, gap) => sum + gap, 0);
+    let elapsed = 0;
+    const times = [0, ...gaps.map(gap => (elapsed += gap) / typingDuration)];
+    const keyframes = Array.from({ length: charCount + 1 }, (_, i) => i);
+
+    const typing = animate(0, keyframes, {
+      duration: typingDuration,
+      times,
+      ease: "linear",
+      onUpdate: (latest) => {
+        setDisplayPassword(passwordCharArray.slice(0, Math.floor(latest)).join(''));
+      },
+    });
+
+    const runSequence = async () => {
+      await typing;
+      if (cancelled) return;
+      setDisplayPassword(passwordCharArray.join(''));
+
+      await arrowControls.start({
+        color: ["#ffffff", "#c98fa4", "#ffffff"],
+        opacity: [1, 0.5, 1],
+        scale: [1, 0.7, 1],
+        transition: { delay: 0.5, duration: 0.3, ease: "easeInOut" }
+      });
+      if (cancelled) return;
+
+      const fadeUI = UIChangeControls.start({
+        opacity: [1, 0],
+        transition: { delay: 0.2, duration: 0.5, ease: "easeOut" }
+      });
+      const unblur = backgroundblurControls.start({
+        filter: "blur(0px)",
+        transition: { delay: 0.55, duration: 0.5 }
+      });
+      await Promise.all([fadeUI, unblur]);
+      if (cancelled) return;
+
+      onComplete?.();
+    };
+    runSequence();
 
     return () => {
-      clearTimeout(arrowTimeout);
-      clearTimeout(UIchangeTimeout);
-      clearTimeout(backgroundblurTimeout);
-};
-    }
-
-  }, [displayPasswordIndex])
+      cancelled = true;
+      typing.stop();
+      arrowControls.stop();
+      UIChangeControls.stop();
+      backgroundblurControls.stop();
+    };
+  }, []);
 
   return (
     <div className="relative h-screen">
@@ -92,10 +102,4 @@ export default function LoginScreenAnim({onComplete}) {
       </motion.div>
     </div>
   );
-}
-// used for the optional log in screen when the user wanted to "log out" and "log back in again"
-export function LoginScreen() {
-  return (
-    <div></div>
-  )
 }
