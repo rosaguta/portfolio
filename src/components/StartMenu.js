@@ -8,13 +8,13 @@ const items = [
 
 export default function StartMenu({ onPowerAction }) {
     return (
-        <div className="bg-neutral-900 bg-opacity-60 w-60 h-40 rounded-xl py-4 px-5 backdrop-blur-sm flex flex-col">
+        <div className="bg-neutral-900/60 w-60 h-40 rounded-xl py-4 px-5 backdrop-blur-xs flex flex-col">
             {items.map(({ action, label, Icon, iconClass }) => (
                 <button
                     key={action}
                     type="button"
                     onClick={() => onPowerAction?.(action)}
-                    className="py-2 flex w-full text-left hover:bg-black hover:bg-opacity-20 rounded-lg"
+                    className="py-2 flex w-full text-left cursor-pointer hover:bg-black/20 rounded-lg"
                 >
                     <Icon className={`mx-1 scale-90 ${iconClass}`} />
                     <p className='text-sm'>{label}</p>

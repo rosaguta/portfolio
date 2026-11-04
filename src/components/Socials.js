@@ -39,7 +39,7 @@ export default function Socials() {
     };
 
     return (
-        <div className="relative bg-neutral-900 bg-opacity-60 w-80 h-52 rounded-[25px] py-4 px-5 backdrop-blur-sm">
+        <div className="relative bg-neutral-900/60 w-80 h-52 rounded-[25px] py-4 px-5 backdrop-blur-xs">
             <h1 className="font-bold mb-1">Socials</h1>
 
             <div className="flex items-center justify-center w-full">

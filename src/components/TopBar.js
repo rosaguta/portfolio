@@ -21,7 +21,7 @@ export default function TopBar({ BrowserActive, handleBrowserVisibility }) {
 
     return (
         <>
-            <div className='top-0 h-10 bg-black flex items-center absolute inset-x-0 bg-opacity-50 justify-between'>
+            <div className='top-0 h-10 bg-black/50 flex items-center absolute inset-x-0 justify-between'>
                 <div className='flex mr-4'>
                     {BrowserActive && (
                         <div className='z-20 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleBrowserVisibility}>
@@ -30,13 +30,13 @@ export default function TopBar({ BrowserActive, handleBrowserVisibility }) {
                     )}
                 </div>
                 <div className='flex mr-2 '>
-                    <div className='hover:bg-opacity-50 z-10 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full w-10 h-10 flex items-center justify-center' onClick={handleEthernetClick}>
+                    <div className='z-10 transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full w-10 h-10 flex items-center justify-center' onClick={handleEthernetClick}>
                         <img src="/wifi.png" className='object-scale-down h-6'></img>
                     </div>
-                    <div className='hover:bg-opacity-50 z-10 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full w-10 h-10 flex items-center justify-center' onClick={handleMusicClick}>
+                    <div className='z-10 transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full w-10 h-10 flex items-center justify-center' onClick={handleMusicClick}>
                         <img src="/speakericon.png" className='object-scale-down h-6'></img>
                     </div>
-                    <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full p-2 flex items-center'>
+                    <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-2 flex items-center'>
                         <p className='text-base md:text-lg'>{date}</p>
                     </div>
                 </div>
