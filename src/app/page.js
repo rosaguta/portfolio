@@ -4,7 +4,7 @@ import BottomBar from '@/components/BottomBar';
 import TopBar from '@/components/TopBar';
 import Browser from '@/components/TotallyRealBrowser';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import useWindowDimensions from '@/functions/useWindowDimensions';
 import '../styles/removescroll.css'
 import Image from 'next/image';
@@ -18,25 +18,18 @@ import { ShutdownScreen, RestartScreen, SleepScreen, OffScreen } from '@/compone
 
 export default function Home() {
   const [screen, setScreen] = useState('boot');
-  // 'sleep' | 'restart' | 'shutdown' while a power screen is shown on top of the desktop
   const [powerAction, setPowerAction] = useState(null);
 
-  const [isBrowserActive, setIsBrowserActive] = useState(false);
   const [isBrowserMinimized, setIsBrowserMinimized] = useState(false);
   const [isBrowserMaximized, setIsBrowserMaximized] = useState(false);
 
   const { width, height } = useWindowDimensions();
   const [tabsOpenend, setTabOpenend] = useState([]);
 
-  useEffect(() => {
-    if (tabsOpenend.length === 0) {
-      setIsBrowserActive(false);
-    }
-  }, [tabsOpenend]);
+  const isBrowserActive = tabsOpenend.length > 0;
 
   const handleCloseClick = () => {
     setTabOpenend([]);
-    setIsBrowserActive(false);
   };
 
   const handleMinimizeClick = () => {
@@ -49,7 +42,6 @@ export default function Home() {
 
   const resetDesktop = () => {
     setTabOpenend([]);
-    setIsBrowserActive(false);
     setIsBrowserMinimized(false);
     setIsBrowserMaximized(false);
   };
@@ -61,7 +53,6 @@ export default function Home() {
   };
 
   const handleTabClick = (tabclicked) => {
-    setIsBrowserActive(true);
     setIsBrowserMinimized(false);
     setTabOpenend(oldArr => [...oldArr, tabclicked]);
   };
