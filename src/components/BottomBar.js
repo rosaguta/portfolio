@@ -27,13 +27,13 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
 
     return (
         <>
-            <div className='bottom-0 h-14 bg-black flex z-30 absolute items-center inset-x-0 bg-opacity-50 justify-between'>
+            <div className='bottom-0 h-14 bg-black/50 backdrop-blur-xs flex z-30 absolute items-center inset-x-0 justify-between'>
                 <div className='flex ml-4 gap-x-2'>
-                    <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleStartMenuCick}>
+                    <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleStartMenuCick}>
                         <img src="/Rose.png" className='p-1'></img>
                     </div>
                     {BrowserActive && (
-                        <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleBrowserVisibility}>
+                        <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleBrowserVisibility}>
                             <img src="/firefox.png" className='p-1'></img>
                         </div>
                     )}
@@ -52,7 +52,7 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
                         </Tooltip>
                         <Tooltip>
                             <TooltipTrigger>
-                                <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full w-12 h-12 flex items-center justify-center' onClick={handleEthernetClick}>
+                                <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full w-12 h-12 flex items-center justify-center' onClick={handleEthernetClick}>
                                     <img src="/etherneticon_edit.png" className='object-scale-down h-9' ></img>
                                 </div>
                             </TooltipTrigger>
@@ -63,7 +63,7 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
 
                         <Tooltip>
                             <TooltipTrigger>
-                                <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full w-12 h-12 flex items-center justify-center' onClick={handleMusicClick}>
+                                <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full w-12 h-12 flex items-center justify-center' onClick={handleMusicClick}>
                                     <img src="/speakericon.png" className='object-scale-down h-7' ></img>
                                 </div>
                             </TooltipTrigger>
@@ -72,7 +72,7 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
                             </TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
-                    <div className='hover:bg-opacity-50 transition duration-150 ease-in-out hover:bg-neutral-700 rounded-full p-2 flex items-center'>
+                    <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-2 flex items-center'>
                         <p className='text-lg'>{date}</p>
                     </div>
                 </div>
