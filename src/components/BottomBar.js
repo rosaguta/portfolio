@@ -7,7 +7,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 
 
-export default function BottomBar({ BrowserActive, handleBrowserVisibility }) {
+export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPowerAction }) {
     const [socialActive, setSocialActive] = useState(false);
     const [musicActive, setMusicActive] = useState(false)
     const [startMenuActive, setStartMenuActive] = useState(false)
@@ -108,7 +108,10 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility }) {
                         exit={{ y: 25, opacity: 0 }}
                         transition={{ duration: 0.20 }}
                         className='bottom-20 left-10 absolute z-40'>
-                        <StartMenu />
+                        <StartMenu onPowerAction={(action) => {
+                            setStartMenuActive(false)
+                            onPowerAction?.(action)
+                        }} />
                     </motion.div>
                 )}
             </AnimatePresence>

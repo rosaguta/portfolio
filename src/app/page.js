@@ -12,11 +12,14 @@ import me from '../../public/Roseicon.png'
 import roseflower from '../../public/Rose.png'
 import Quote from '../../public/quote.png'
 import LoginScreenAnim from '@/components/Screens/LoginScreen';
+import { ShutdownScreen, RestartScreen, SleepScreen, OffScreen } from '@/components/Screens/PowerScreens';
 
 
 
 export default function Home() {
   const [screen, setScreen] = useState('boot');
+  // 'sleep' | 'restart' | 'shutdown' while a power screen is shown on top of the desktop
+  const [powerAction, setPowerAction] = useState(null);
 
   const [isBrowserActive, setIsBrowserActive] = useState(false);
   const [isBrowserMinimized, setIsBrowserMinimized] = useState(false);
@@ -44,6 +47,19 @@ export default function Home() {
     setIsBrowserMaximized(!isBrowserMaximized);
   };
 
+  const resetDesktop = () => {
+    setTabOpenend([]);
+    setIsBrowserActive(false);
+    setIsBrowserMinimized(false);
+    setIsBrowserMaximized(false);
+  };
+
+  const finishPowerAction = (nextScreen) => {
+    resetDesktop();
+    setPowerAction(null);
+    setScreen(nextScreen);
+  };
+
   const handleTabClick = (tabclicked) => {
     setIsBrowserActive(true);
     setIsBrowserMinimized(false);
@@ -66,11 +82,12 @@ export default function Home() {
       )}
 
       {screen === 'desktop' && (
+        <div className="bg-[url('/Rosey-stars.png')] bg-cover bg-center h-screen">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
-          className="bg-[url('/Rosey-stars.png')] bg-cover bg-center h-screen"
+          className="h-screen"
         >
 
           {tabsOpenend.length !== 0 && (
@@ -157,10 +174,26 @@ export default function Home() {
           </div>
 
           <div className="md:block hidden">
-            <BottomBar BrowserActive={isBrowserActive} handleBrowserVisibility={handleMinimizeClick}/>
+            <BottomBar BrowserActive={isBrowserActive} handleBrowserVisibility={handleMinimizeClick} onPowerAction={setPowerAction}/>
           </div>
 
         </motion.div>
+        </div>
+      )}
+      {powerAction === 'sleep' && (
+        <SleepScreen onWake={() => setPowerAction(null)} />
+      )}
+
+      {powerAction === 'restart' && (
+        <RestartScreen onComplete={() => finishPowerAction('boot')} />
+      )}
+
+      {powerAction === 'shutdown' && (
+        <ShutdownScreen onComplete={() => finishPowerAction('off')} />
+      )}
+
+      {screen === 'off' && (
+        <OffScreen onPowerOn={() => setScreen('boot')} />
       )}
 
     </div>
