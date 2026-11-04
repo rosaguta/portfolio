@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion'
 import useIsMobile from '@/functions/useIsMobile'
 import useWindowDimensions from '@/functions/useWindowDimensions.js'
@@ -41,14 +41,14 @@ export default function BootScreenAnim({ onComplete }) {
     return () => clearInterval(interval);
   }, []);
 
-  const delays = useMemo(() => {
-    let totalDelay = 0;
-    const raw = bootlines.map(() => {
-      totalDelay += getRandomDelay(0.05, 0.25);
-      return totalDelay;
-    });
-    return raw.map(d => (d / totalDelay) * BOOTLINES_DURATION);
-  }, []);
+  const [delays] = useState(() => {
+    const cumulative = [];
+    for (let i = 0; i < bootlines.length; i++) {
+      cumulative.push((cumulative[i - 1] ?? 0) + getRandomDelay(0.05, 0.25));
+    }
+    const total = cumulative[cumulative.length - 1];
+    return cumulative.map(d => (d / total) * BOOTLINES_DURATION);
+  });
 
   const lastLineIndex = bootlines.length - 1;
 

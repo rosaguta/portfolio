@@ -26,7 +26,7 @@ function PowerSequenceScreen({ message, onComplete }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       onAnimationComplete={() => setPhase(prev => (prev === 'enter' ? 'message' : prev))}
-      className="fixed inset-0 z-[100] bg-black flex items-center justify-center cursor-wait"
+      className="fixed inset-0 z-100 bg-black flex items-center justify-center"
     >
       <motion.div
         initial="hidden"
@@ -63,7 +63,7 @@ export function OffScreen({ onPowerOn }) {
   const [poweringOn, setPoweringOn] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center">
+    <div className="fixed inset-0 z-100 bg-black flex items-center justify-center">
       <motion.button
         type="button"
         aria-label="Power on"
@@ -112,7 +112,7 @@ export function SleepScreen({ onWake }) {
         if (definition === 'awake' && state === 'waking') onWake?.();
       }}
       onClick={() => setState('waking')}
-      className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center cursor-pointer select-none"
+      className="fixed inset-0 z-100 bg-black flex flex-col items-center justify-center select-none"
     >
       <motion.div
         initial={{ opacity: 0 }}

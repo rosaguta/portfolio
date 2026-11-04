@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import Rose_Headpat from "../../../public/Rose_Headpat.png"
 import Image from 'next/image';
 import { Input } from '../ui/input';
-import { motion, useAnimation, animate } from 'framer-motion'
+import { motion, useAnimationControls, animate } from 'framer-motion'
 
 
 const currentDateTime = new Date()
@@ -13,9 +13,9 @@ const passwordCharArray = "BlahajOnSale".split("");
 
 export default function LoginScreenAnim({onComplete}) {
   const [displayPassword, setDisplayPassword] = useState('');
-  const arrowControls = useAnimation()
-  const UIChangeControls = useAnimation()
-  const backgroundblurControls = useAnimation()
+  const arrowControls = useAnimationControls()
+  const UIChangeControls = useAnimationControls()
+  const backgroundblurControls = useAnimationControls()
 
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +78,7 @@ export default function LoginScreenAnim({onComplete}) {
       <motion.div animate={UIChangeControls} className="relative flex space-y-4 flex-col items-center justify-center h-full">
         <div className='font-mono text-7xl md:text-9xl text-rose-100 opacity-80 h-full pt-36'> {displayTime} </div>
         <div className='pb-5'>
-          <div className='bg-black bg-opacity-20 rounded-full'>
+          <div className='bg-black/20 rounded-full'>
             <Image className='rounded-full' src={Rose_Headpat} width={150} height={150} alt='RoseOC'/>
             {/* <User className='rounded-full' size={150}/> */}
           </div>
