@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import MdxComponent from './MdxComponent';
 import '../styles/removescroll.css'
 
@@ -12,17 +12,13 @@ export default function Browser({
   setTabOpened
 }) {
   const [activeTab, setActiveTab] = useState(openendTabs.length - 1);
-  const [dummyState, setDummyState] = useState(0);
+  const [prevTabs, setPrevTabs] = useState(openendTabs);
+  if (openendTabs !== prevTabs) {
+    setPrevTabs(openendTabs);
+    setActiveTab(openendTabs.length - 1);
+  }
   const browserStyle = isMaximized ? 'w-full h-[94%]' : 'w-[85%] h-[85%]  md:w-[70%] md:h-[70%]';
   const browserCenterStyle = isMaximized ? 'items-baseline' : 'items-center';
-
-  useEffect(() => {
-    setActiveTab(activeTab);
-  }, [activeTab]);
-
-  useEffect(() => {
-    setActiveTab(openendTabs.length - 1);
-  }, [openendTabs]);
 
   if (isMinimized || openendTabs.length === 0) {
     return null;
@@ -32,8 +28,6 @@ export default function Browser({
     const newTabs = [...openendTabs];
     newTabs.splice(i, 1);
     setTabOpened(newTabs);
-    setActiveTab((prevActiveTab) => (prevActiveTab > 0 ? prevActiveTab - 1 : 0));
-    setDummyState((prev) => prev + 1);
   };
 
   return (
