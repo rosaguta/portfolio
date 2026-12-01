@@ -3,6 +3,12 @@
 
 @plugin '@tailwindcss/typography';
 
+/*
+  Posts are loaded from PocketBase at runtime, so Tailwind cannot scan them at build.
+  Classes used inside post content must be listed here to end up in the CSS.
+*/
+@source inline("flex flex-col md:flex md:flex-row md:flex-row-reverse gap-4 md:gap-4 flex-1 items-center h-40 md:h-96 h-auto w-5/6 w-[75%] w-32 w-52 max-w-full object-scale-down object-contain rounded-md rounded-lg italic font-mono inline-flex items-baseline hover:underline");
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
