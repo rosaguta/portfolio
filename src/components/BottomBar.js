@@ -7,7 +7,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 
 
-export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPowerAction }) {
+export default function BottomBar({ BrowserActive, BrowserMinimized, handleBrowserVisibility, onPowerAction }) {
     const [socialActive, setSocialActive] = useState(false);
     const [musicActive, setMusicActive] = useState(false)
     const [startMenuActive, setStartMenuActive] = useState(false)
@@ -22,6 +22,8 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
         setMusicActive(!musicActive)
     }
     const handleStartMenuCick = () => {
+        setSocialActive(false)
+        setMusicActive(false)
         setStartMenuActive(!startMenuActive)
     }
 
@@ -29,12 +31,13 @@ export default function BottomBar({ BrowserActive, handleBrowserVisibility, onPo
         <>
             <div className='bottom-0 h-14 bg-black/50 backdrop-blur-xs flex z-30 absolute items-center inset-x-0 justify-between'>
                 <div className='flex ml-4 gap-x-2'>
-                    <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleStartMenuCick}>
+                    <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center cursor-pointer' onClick={handleStartMenuCick}>
                         <img src="/Rose.png" className='p-1'></img>
                     </div>
                     {BrowserActive && (
-                        <div className='transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center' onClick={handleBrowserVisibility}>
+                        <div className='relative transition duration-150 ease-in-out hover:bg-neutral-700/50 rounded-full p-1.5 w-14 h-12 flex items-center cursor-pointer' onClick={handleBrowserVisibility} title={BrowserMinimized ? 'Show window' : 'Minimize window'}>
                             <img src="/firefox.png" className='p-1'></img>
+                            <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-1 rounded-full bg-pink-400 transition-all ${BrowserMinimized ? 'w-1.5 opacity-60' : 'w-4'}`} />
                         </div>
                     )}
                 </div>
