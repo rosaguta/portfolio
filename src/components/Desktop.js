@@ -37,9 +37,9 @@ const PREFS_KEY = 'roseos:desktop-prefs';
 const DEFAULT_PREFS = { sort: 'default', iconSize: 'md', showIcons: true };
 
 const ICON_SIZES = {
-  sm: { tile: 'w-20', img: 'h-10 w-10', text: 'text-xs' },
-  md: { tile: 'w-24', img: 'h-14 w-14', text: 'text-sm' },
-  lg: { tile: 'w-28', img: 'h-20 w-20', text: 'text-sm' },
+  sm: { tile: 'w-24', img: 'h-14 w-14', text: 'text-sm' },
+  md: { tile: 'w-28', img: 'h-20 w-20', text: 'text-md' },
+  lg: { tile: 'w-30', img: 'h-26 w-26', text: 'text-lg' },
 };
 
 function loadPrefs() {
@@ -306,7 +306,7 @@ export default function Desktop({ posts }) {
                   onContextMenu={(event) => onIconContextMenu(event, app)}
                 >
                   <img src={app.icon} alt="" draggable={false} className={`${iconSize.img} object-contain drop-shadow-lg`} />
-                  <span className={`mt-1.5 ${iconSize.text} break-words leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
+                  <span className={`mt-1.5 ${iconSize.text} wrap-break-words leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
                     {app.label}
                   </span>
                 </motion.button>
