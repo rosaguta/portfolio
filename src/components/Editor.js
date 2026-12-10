@@ -112,12 +112,6 @@ export default function Editor({ posts, currentpost, counts }) {
             {modified && <span className="text-xs text-pink-400">[modified]</span>}
           </div>
 
-          {/*
-            The text wraps, so one line can take up several rows. To keep the line
-            numbers next to the right row, an invisible copy of the text (wrapped the
-            same way) sits behind the textarea and sets the height of every row.
-            The textarea grows to fit and this outer box does the scrolling.
-          */}
           <div className={`flex-1 min-h-0 overflow-y-auto ${SCROLL} bg-black/40 text-sm leading-6`}>
             <div className="relative min-h-full">
               <div aria-hidden className="py-3 select-none">
