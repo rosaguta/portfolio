@@ -1,7 +1,7 @@
 "use server";
 import remarkGfm from 'remark-gfm';
 import { serialize } from 'next-mdx-remote/serialize';
-import { getPost } from './posts';
+import { getPost, renderableBody } from './posts';
 import { getQuoteCountOnServer } from './quoteService';
 
 /** Serialized MDX for the PocketBase post shown in a desktop window. */
@@ -15,4 +15,13 @@ export async function getWindowContent(postId) {
     needsQuoteCount ? getQuoteCountOnServer().catch(() => null) : null,
   ]);
   return { mdx, quoteCount };
+}
+
+export async function serializePreview(source, postId, files) {
+  try {
+    const body = renderableBody(source, postId, files)
+    return { mdx: await serialize(body, { mdxOptions: { remarkPlugins: [remarkGfm] } }) }
+  } catch (error) {
+    return { error: error.message }
+  }
 }
