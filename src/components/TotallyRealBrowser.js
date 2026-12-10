@@ -127,7 +127,7 @@ export default function Browser({
           <button
             type="button"
             aria-label="Close window"
-            className="w-8 h-8 mr-1 bg-purple-800 hover:bg-red-700 rounded-full flex items-center justify-center"
+            className="w-8 h-8 mr-1 bg-purple-800 hover:bg-indigo-700 rounded-full flex items-center justify-center"
             onClick={handleCloseClick}
           >
             <X size={16} />
