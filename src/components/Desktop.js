@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
 import {
@@ -31,10 +31,12 @@ import ContextMenu from '@/components/ContextMenu';
 import { clearContentCache } from '@/components/MdxComponent';
 import '../styles/removescroll.css';
 
+const subscribeNever = () => () => { };
+
 const REPO_URL = 'https://github.com/rosaguta/portfolio';
 const CV_URL = '/CV Rose van Leeuwen.pdf';
 const PREFS_KEY = 'roseos:desktop-prefs';
-const DEFAULT_PREFS = { sort: 'default', iconSize: 'md', showIcons: true };
+const DEFAULT_PREFS = { sort: 'default', iconSize: 'md', showIcons: true, introAnimation: false };
 
 const ICON_SIZES = {
   sm: { tile: 'w-24', img: 'h-14 w-14', text: 'text-sm' },
@@ -60,7 +62,8 @@ function savePrefs(prefs) {
 
 export default function Desktop({ posts }) {
   const router = useRouter();
-  const [screen, setScreen] = useState('boot'); // boot | login | desktop | off
+  const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [screen, setScreen] = useState(() => (loadPrefs().introAnimation ? 'boot' : 'desktop')); // boot | login | desktop | off
   const [powerAction, setPowerAction] = useState(null); // sleep | restart | shutdown
 
   // Window state
@@ -74,7 +77,7 @@ export default function Desktop({ posts }) {
 
   // Desktop state
   // The desktop only renders after the boot animation, so reading storage here cannot cause a hydration mismatch.
-  const [prefs, setPrefs] = useState(() => (typeof window === 'undefined' ? DEFAULT_PREFS : loadPrefs()));
+  const [prefs, setPrefs] = useState(() => (loadPrefs()));
   const [menu, setMenu] = useState(null);
   const [toast, setToast] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -276,120 +279,123 @@ export default function Desktop({ posts }) {
 
   return (
     <div className="h-screen w-screen overflow-hidden static">
-      {screen === 'boot' && <BootScreenAnim onComplete={() => setScreen('login')} />}
+      {!isClient ? null : (
+        <>
+          {screen === 'boot' && <BootScreenAnim onComplete={() => setScreen('login')} />}
+          {screen === 'login' && <LoginScreenAnim onComplete={() => setScreen('desktop')} />}
 
-      {screen === 'login' && <LoginScreenAnim onComplete={() => setScreen('desktop')} />}
-
-      {screen === 'desktop' && (
-        <div className="bg-[url('/Rosey-stars.png')] bg-cover bg-center h-screen">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3 }}
-          className="relative h-screen"
-        >
-          {/* Desktop icons */}
-          <div
-            className="absolute inset-x-0 top-10 bottom-0 md:top-0 md:bottom-14 z-10 p-4 md:p-6 flex flex-col flex-wrap content-start gap-3 select-none"
-            onContextMenu={onDesktopContextMenu}
-          >
-            {prefs.showIcons &&
-              sortedApps.map((app, index) => (
-                <motion.button
-                  key={`${app.key}-${refreshKey}`}
-                  type="button"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.03, duration: 0.2 }}
-                  className={`${iconSize.tile} flex flex-col items-center text-center rounded-lg p-1.5 hover:bg-white/10 focus-visible:bg-white/15 outline-none transition-colors`}
-                  onClick={() => openApp(app)}
-                  onContextMenu={(event) => onIconContextMenu(event, app)}
-                >
-                  <img src={app.icon} alt="" draggable={false} className={`${iconSize.img} object-contain drop-shadow-lg`} />
-                  <span className={`mt-1.5 ${iconSize.text} wrap-break-words leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
-                    {app.label}
-                  </span>
-                </motion.button>
-              ))}
-          </div>
-
-          {/* Window layer: also the area the window can be dragged around in */}
-          <AnimatePresence>
-            {isWindowOpen && !isMinimized && (
+          {screen === 'desktop' && (
+            <div className="bg-[url('/Rosey-stars.png')] bg-cover bg-center h-screen">
               <motion.div
-                ref={boundsRef}
-                initial={{ opacity: 0, scale: 0.4, y: '30%' }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.4, y: '30%' }}
-                transition={{ duration: 0.2 }}
-                style={{ transformOrigin: '5% 100%' }}
-                className="absolute inset-x-0 top-10 bottom-0 md:top-0 md:bottom-14 z-20 pointer-events-none"
-                onContextMenu={(event) => {
-                  if (event.target.closest('[data-titlebar]')) onTitleBarContextMenu(event);
-                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                className="relative h-screen"
               >
-                <Browser
-                  tabs={tabs}
-                  activeIndex={activeIndex}
-                  onSelectTab={setActiveIndex}
-                  onCloseTab={closeTab}
-                  onTabContextMenu={onTabContextMenu}
-                  handleCloseClick={closeWindow}
-                  handleMinimizeClick={toggleMinimize}
-                  handleSizeClick={toggleMaximize}
-                  isMaximized={isMaximized}
-                  position={{ x: windowX, y: windowY }}
-                  boundsRef={boundsRef}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div className="md:hidden block">
-            <TopBar BrowserActive={isWindowOpen} handleBrowserVisibility={toggleMinimize} />
-          </div>
-
-          <div className="md:block hidden">
-            <BottomBar
-              BrowserActive={isWindowOpen}
-              BrowserMinimized={isMinimized}
-              handleBrowserVisibility={toggleMinimize}
-              onPowerAction={setPowerAction}
-            />
-          </div>
-
-          <AnimatePresence>
-            {menu && <ContextMenu key={`${menu.x},${menu.y}`}x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
-          </AnimatePresence>
-
-          <div className="fixed inset-x-0 bottom-6 md:bottom-20 z-50 flex justify-center pointer-events-none">
-            <AnimatePresence>
-              {toast && (
-                <motion.div
-                  key={toast.id}
-                  role="status"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="rounded-full bg-neutral-900/90 border border-white/10 px-4 py-2 text-sm shadow-lg"
+                {/* Desktop icons */}
+                <div
+                  className="absolute inset-x-0 top-10 bottom-0 md:top-0 md:bottom-14 z-10 p-4 md:p-6 flex flex-col flex-wrap content-start gap-3 select-none"
+                  onContextMenu={onDesktopContextMenu}
                 >
-                  {toast.message}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  {prefs.showIcons &&
+                    sortedApps.map((app, index) => (
+                      <motion.button
+                        key={`${app.key}-${refreshKey}`}
+                        type="button"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.03, duration: 0.2 }}
+                        className={`${iconSize.tile} flex flex-col items-center text-center rounded-lg p-1.5 hover:bg-white/10 focus-visible:bg-white/15 outline-none transition-colors`}
+                        onClick={() => openApp(app)}
+                        onContextMenu={(event) => onIconContextMenu(event, app)}
+                      >
+                        <img src={app.icon} alt="" draggable={false} className={`${iconSize.img} object-contain drop-shadow-lg`} />
+                        <span className={`mt-1.5 ${iconSize.text} wrap-break-words leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
+                          {app.label}
+                        </span>
+                      </motion.button>
+                    ))}
+                </div>
 
-        </motion.div>
-        </div>
+                {/* Window layer: also the area the window can be dragged around in */}
+                <AnimatePresence>
+                  {isWindowOpen && !isMinimized && (
+                    <motion.div
+                      ref={boundsRef}
+                      initial={{ opacity: 0, scale: 0.4, y: '30%' }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.4, y: '30%' }}
+                      transition={{ duration: 0.2 }}
+                      style={{ transformOrigin: '5% 100%' }}
+                      className="absolute inset-x-0 top-10 bottom-0 md:top-0 md:bottom-14 z-20 pointer-events-none"
+                      onContextMenu={(event) => {
+                        if (event.target.closest('[data-titlebar]')) onTitleBarContextMenu(event);
+                      }}
+                    >
+                      <Browser
+                        tabs={tabs}
+                        activeIndex={activeIndex}
+                        onSelectTab={setActiveIndex}
+                        onCloseTab={closeTab}
+                        onTabContextMenu={onTabContextMenu}
+                        handleCloseClick={closeWindow}
+                        handleMinimizeClick={toggleMinimize}
+                        handleSizeClick={toggleMaximize}
+                        isMaximized={isMaximized}
+                        position={{ x: windowX, y: windowY }}
+                        boundsRef={boundsRef}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="md:hidden block">
+                  <TopBar BrowserActive={isWindowOpen} handleBrowserVisibility={toggleMinimize} />
+                </div>
+
+                <div className="md:block hidden">
+                  <BottomBar
+                    BrowserActive={isWindowOpen}
+                    BrowserMinimized={isMinimized}
+                    handleBrowserVisibility={toggleMinimize}
+                    onPowerAction={setPowerAction}
+                  />
+                </div>
+
+                <AnimatePresence>
+                  {menu && <ContextMenu key={`${menu.x},${menu.y}`} x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
+                </AnimatePresence>
+
+                <div className="fixed inset-x-0 bottom-6 md:bottom-20 z-50 flex justify-center pointer-events-none">
+                  <AnimatePresence>
+                    {toast && (
+                      <motion.div
+                        key={toast.id}
+                        role="status"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className="rounded-full bg-neutral-900/90 border border-white/10 px-4 py-2 text-sm shadow-lg"
+                      >
+                        {toast.message}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+              </motion.div>
+            </div>
+          )}
+
+          {powerAction === 'sleep' && <SleepScreen onWake={() => setPowerAction(null)} />}
+
+          {powerAction === 'restart' && <RestartScreen onComplete={() => finishPowerAction('boot')} />}
+
+          {powerAction === 'shutdown' && <ShutdownScreen onComplete={() => finishPowerAction('off')} />}
+
+          {screen === 'off' && <OffScreen onPowerOn={() => setScreen('boot')} />}
+        </>
       )}
-
-      {powerAction === 'sleep' && <SleepScreen onWake={() => setPowerAction(null)} />}
-
-      {powerAction === 'restart' && <RestartScreen onComplete={() => finishPowerAction('boot')} />}
-
-      {powerAction === 'shutdown' && <ShutdownScreen onComplete={() => finishPowerAction('off')} />}
-
-      {screen === 'off' && <OffScreen onPowerOn={() => setScreen('boot')} />}
     </div>
   );
 }
