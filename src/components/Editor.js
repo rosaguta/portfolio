@@ -30,7 +30,7 @@ export default function Editor({ posts, currentpost, counts }) {
   }
 
   return (
-    <div className="flex justify-center max-w-3/4 mx-auto space-x-5 h-dvh">
+    <div className="flex justify-center max-w-5/6 mx-auto space-x-5 h-dvh">
       <div className="w-auto">
         <h1>POSTS</h1>
         <hr />
@@ -50,10 +50,10 @@ export default function Editor({ posts, currentpost, counts }) {
           className="w-full h-full"
         />
       </div>
-      <div className="flex-1">
+      <div className="flex-2">
         <h1>PREVIEW</h1>
         <hr />
-        <div className="max-w-none! prose prose-invert w-full md:text-lg relative">
+        <div className="max-w-none! prose prose-invert w-full md:text-lg relative h-dvh">
           {error && <p className="text-red-300">{error}</p>}
           {mdx ? <MDXRemote {...mdx} components={components} /> : <p className="animate-pulse">Loading...</p>}
         </div>
