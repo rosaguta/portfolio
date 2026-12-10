@@ -80,6 +80,30 @@ export async function listPosts() {
     return [];
   }
 }
+export function renderableBody(editor, recordId, files) {
+  const { content } = matter(editor ?? '');
+  return content.replace(/pbfile:([\w.\-]+)/g, (match, name) => {
+    const file = findAttachedFile(files, name);
+    return file ? fileUrl(recordId, file) : match;
+  });
+}
+
+
+export async function getPostSource(id) {
+  if (!RECORD_ID_PATTERN.test(id ?? '')) return null;
+  try {
+    const pb = createPocketBase();
+    const record = await pb.collection(COLLECTION).getOne(id, {
+      fields: `${META_FIELDS},editor,file`,
+    });
+    return { meta: toMeta(record), source: record.editor ?? '', files: record.file ?? [] };
+  } catch (error) {
+    if (error?.status !== 404) {
+      console.error(`[posts] Failed to load post source ${id}:`, error?.message ?? error);
+    }
+    return null;
+  }
+}
 
 /** A single post with its MDX body (attachments rewritten to proxy URLs). */
 export async function getPost(id) {
@@ -90,13 +114,7 @@ export async function getPost(id) {
       fields: `${META_FIELDS},editor,file`,
       fetch: cachedFetch,
     });
-    // Older posts kept their metadata as frontmatter; never render it as text.
-    const { content } = matter(record.editor ?? '');
-    const body = content.replace(/pbfile:([\w.\-]+)/g, (match, name) => {
-      const file = findAttachedFile(record.file, name);
-      return file ? fileUrl(record.id, file) : match;
-    });
-    return { meta: toMeta(record), content: body };
+    return { meta: toMeta(record), content: renderableBody(record.editor, record.id, record.file) };
   } catch (error) {
     if (error?.status !== 404) {
       console.error(`[posts] Failed to load post ${id}:`, error?.message ?? error);
