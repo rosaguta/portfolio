@@ -36,7 +36,7 @@ const subscribeNever = () => () => { };
 const REPO_URL = 'https://github.com/rosaguta/portfolio';
 const CV_URL = '/CV Rose van Leeuwen.pdf';
 const PREFS_KEY = 'roseos:desktop-prefs';
-const DEFAULT_PREFS = { sort: 'default', iconSize: 'md', showIcons: true, introAnimation: false };
+const DEFAULT_PREFS = { sort: 'default', iconSize: 'md', showIcons: true, introAnimation: true };
 
 const ICON_SIZES = {
   sm: { tile: 'w-24', img: 'h-14 w-14', text: 'text-sm' },
@@ -46,7 +46,7 @@ const ICON_SIZES = {
 
 function loadPrefs() {
   try {
-    return { ...DEFAULT_PREFS, ...JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? '{}') };
+    return { ...DEFAULT_PREFS, ...JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? DEFAULT_PREFS) };
   } catch {
     return DEFAULT_PREFS;
   }
