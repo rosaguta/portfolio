@@ -359,6 +359,8 @@ export default function Desktop({ posts }) {
                     BrowserMinimized={isMinimized}
                     handleBrowserVisibility={toggleMinimize}
                     onPowerAction={setPowerAction}
+                    introAnimation={prefs.introAnimation}
+                    onToggleIntroAnimation={() => updatePrefs({ introAnimation: !prefs.introAnimation })}
                   />
                 </div>
 
